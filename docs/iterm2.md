@@ -1,10 +1,14 @@
 # iTerm2
 
+![iTerm2](https://shields.io)
+![Zsh](https://shields.io)
+![Homebrew](https://shields.io)
+
 [iTerm2](http://www.iterm2.com) es un remplazo de la Terminal de Apple.
 
 ## Instalación
 
-```shell
+```zsh
 brew install --cask  iterm2
 ```
 
@@ -15,6 +19,11 @@ brew install --cask  iterm2
 | ⌘ ⇧ D   | divide la terminal horizontalmente |
 | ⌘ ⌥ UP  |cambia de terminal |
 | ⌘ /     | resalta la posición del cursos |
+
+> [!TIP]
+> El archivo `.zprofile` se ejecuta una vez al inicio de sessión y se usa para configurar variables de ambiente y configuración heredada por todos las terminales.
+> El archivo `.zshrc` se ejecuta para cada pestaña o ventana y se usa para personalizar el entorno de la terminal.
+
 
 ## Apariencia
 
@@ -32,22 +41,40 @@ En [iTerm2](http://www.iterm2.com) podemos configurar en que directorio se abrir
 
 ## Dimensiones de terminal
 
+Una ventana comoda es de 125 x 25
+
 <img src="_static/iterm2_window.png" alt="iTerm2 (Window)" width="600">
+
+
+## Tema
+
+Catppuccin para [iTerm](https://github.com/catppuccin/iterm)
+
+- Download your preferred flavor(s) from [colors/](https://github.com/catppuccin/iterm/tree/main/colors)
+- Select the Profiles tab and select your profile to edit.
+- Navigate to the Colors section > Color Preset > Import.
+- Select the file(s) downloaded in step 1.
+- Click on Color Presets again to choose your flavor.
+
+<img src="_static/iterm2_theme.png" alt="catppuccin-mocha for iTerm2 " width="600">
 
 
 ## Colores
 
-> [!TIP]
-> El archivo `.zprofile` se ejecuta una vez al inicio de sessión y se usa para configurar variables de ambiente y configuración heredada por todos las terminales.
-> El archivo `.zshrc` se ejecuta para cada pestaña o ventana y se usa para personalizar el entorno de la terminal.
+Para que `ls` liste los archivos y direcorios con colores se agrega al archivo `.zshrc`.
 
-Para que `ls` liste los archivos y direcorios con colores se agrega al archivo `.zshrc`. 
+```zsh
+# TERMINAL COLORS
 
-```console
+# Enable colored output for ls
 export CLICOLOR=1
+# Configure file and directory colors for Catppuccin Mocha
+export LSCOLORS=ExGxFxDxBxegedabagaced
 ```
 
 ## prompt
+
+### git
 
 Para mostrar la rama de git en el prompt usamos el script `git-prompt.sh` que indica lo siguiente:
 
@@ -56,7 +83,7 @@ Para mostrar la rama de git en el prompt usamos el script `git-prompt.sh` que in
 >  This script allows you to see repository status in your prompt.
 >
 > To enable:
-> 
+>
 >    1) Copy this file to somewhere (e.g. ~/.git-prompt.sh).
 >    2) Add the following line to your .bashrc/.zshrc/.profile:
 >        . ~/.git-prompt.sh   # dot path/to/this-file
@@ -68,21 +95,97 @@ Para mostrar la rama de git en el prompt usamos el script `git-prompt.sh` que in
 > ```
 
 
-```shell
+```zsh
 cp /opt/homebrew/opt/git/etc/bash_completion.d/git-prompt.sh ~/.git-prompt.sh
 ```
 
 Agregamos al archivo `.zprofile`
 
-```console
+```zsh
 . ~/.git-prompt.sh
 ```
 
 Agregamos al archivo `.zshrc`
 
-```console
-# see repository status in your prompt
-setopt PROMPT_SUBST ; PS1='[%n@%m %c$(__git_ps1 " (%s)")]\$ '
+```zsh
+# GIT PROMPT CONFIGURATION
+
+# Show Git working tree status
+export GIT_PS1_SHOWDIRTYSTATE=1
+export GIT_PS1_SHOWSTASHSTATE=1
+export GIT_PS1_SHOWUNTRACKEDFILES=1
+
+# Enable Zsh prompt command substitution
+setopt PROMPT_SUBST
+
+# Configure Zsh prompt with Catppuccin Mocha colors
+PROMPT='%(?.%F{#A6E3A1}.%F{#F38BA8})%n%f@%F{#CBA6F7}%m%f %F{#89B4FA}%1~%f %F{#F9E2AF}$( __git_ps1 "(%s)")%f %F{#F9E2AF}%#%f '
+```
+
+### pyenv
+
+```zsh
+# PYENV CONFIGURATION
+
+# pyenv configuration for Zsh for Apple Silicon Macs
+export PYENV_ROOT="$HOME/.pyenv"
+export PATH="$(brew --prefix pyenv)/bin:$PATH"
+eval "$(pyenv init - zsh)"
+
+# Prevent pyenv from adding its own virtualenv prompt prefix
+export VIRTUAL_ENV_DISABLE_PROMPT=1
+# Enable auto-activation of pyenv virtualenvs
+eval "$(pyenv virtualenv-init -)"
+```
+
+```zsh
+# ZSH PROMPT - CATPPUCCIN MOCHA
+
+# Print the path of the active venv, or the nearest .venv above $PWD
+_python_venv_path() {
+    if [[ -n "$VIRTUAL_ENV" ]]; then
+        echo "$VIRTUAL_ENV"
+        return
+    fi
+    local dir="$PWD"
+    while true; do
+        if [[ -f "$dir/.venv/pyvenv.cfg" ]]; then
+            echo "$dir/.venv"
+            return
+        fi
+        [[ "$dir" == "/" ]] && return 1
+        dir="${dir:h}"
+    done
+}
+
+# (uv 3.14.9) when the venv was created by uv
+uv_prompt() {
+    local venv version
+    venv="$(_python_venv_path)" || return 1
+    grep -q '^uv = ' "$venv/pyvenv.cfg" 2>/dev/null || return 1
+    version="$("$venv/bin/python" --version 2>&1)"
+    echo "%F{#A6E3A1}(%F{#89DCEB}uv%F{#A6E3A1} ${version#Python })%f "
+}
+
+# Display active Python virtualenv name and version
+pyenv_prompt() {
+    if [[ -n "$VIRTUAL_ENV" ]]; then
+        local env_name="${VIRTUAL_ENV:t}"
+        local python_version="$(python --version 2>&1 | awk '{print $2}')"
+        echo "%F{#A6E3A1}(${env_name}:${python_version})%f "
+    fi
+}
+
+# Display Python environment (uv or pyenv)
+python_env_prompt() {
+    uv_prompt || pyenv_prompt
+}
+
+# Enable Zsh prompt command substitution
+setopt PROMPT_SUBST
+
+# Configure Zsh prompt with Catppuccin Mocha colors
+PROMPT='%(?.%F{#A6E3A1}.%F{#F38BA8})%n%f@%F{#CBA6F7}%m%f %F{#89B4FA}%1~%f $(python_env_prompt)%F{#F9E2AF}$( __git_ps1 "(%s)")%f %F{#F9E2AF}%#%f '
 ```
 
 ## Tipo de letra
