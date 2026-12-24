@@ -1,6 +1,6 @@
 # iTerm2
 
-![iTerm2](https://img.shields.io/homebrew/cask/v/iterm2))
+![iTerm2](https://img.shields.io/homebrew/cask/v/iterm2)
 ![Zsh](https://shields.io)
 ![Homebrew](https://shields.io)
 
@@ -138,10 +138,12 @@ export VIRTUAL_ENV_DISABLE_PROMPT=1
 eval "$(pyenv virtualenv-init -)"
 ```
 
+### python version
+
 ```zsh
 # ZSH PROMPT - CATPPUCCIN MOCHA
 
-# Print the path of the active venv, or the nearest .venv above $PWD
+# Find the active venv or nearest .venv
 _python_venv_path() {
     if [[ -n "$VIRTUAL_ENV" ]]; then
         echo "$VIRTUAL_ENV"
@@ -158,27 +160,32 @@ _python_venv_path() {
     done
 }
 
-# (uv 3.14.9) when the venv was created by uv
-uv_prompt() {
+# Print the Python version (e.g. 3.14.9) when the venv was created by uv
+_uv_python_version() {
     local venv version
     venv="$(_python_venv_path)" || return 1
     grep -q '^uv = ' "$venv/pyvenv.cfg" 2>/dev/null || return 1
     version="$("$venv/bin/python" --version 2>&1)"
-    echo "%F{#A6E3A1}(%F{#89DCEB}uv%F{#A6E3A1} ${version#Python })%f "
+    echo "${version#Python }"
 }
 
-# Display active Python virtualenv name and version
-pyenv_prompt() {
-    if [[ -n "$VIRTUAL_ENV" ]]; then
-        local env_name="${VIRTUAL_ENV:t}"
-        local python_version="$(python --version 2>&1 | awk '{print $2}')"
-        echo "%F{#A6E3A1}(${env_name}:${python_version})%f "
-    fi
+# Print the active virtualenv name and Python version (e.g. cdim6:3.12.10)
+_pyenv_python_version() {
+    [[ -n "$VIRTUAL_ENV" ]] || return 1
+    local version
+    version="$(python --version 2>&1)"
+    echo "${VIRTUAL_ENV:t}:${version#Python }"
 }
+
 
 # Display Python environment (uv or pyenv)
 python_env_prompt() {
-    uv_prompt || pyenv_prompt
+    local version
+    if version="$(_uv_python_version)"; then
+        echo "%F{#A6E3A1}(%F{#89DCEB}uv%F{#A6E3A1} ${version})%f "
+    elif version="$(_pyenv_python_version)"; then
+        echo "%F{#A6E3A1}(${version})%f "
+    fi
 }
 
 # Enable Zsh prompt command substitution
@@ -242,42 +249,44 @@ brew list
 
 Instalamos [oh-my-posh](https://ohmyposh.dev/)
 
-```shell
+```zsh
 brew install oh-my-posh
 ```
 
 Agregamos la siguiente linea al final del archivo `.zshrc`:
 
-```console
-if [ "$TERM_PROGRAM" != "Apple_Terminal" ]; then
-  eval "$(oh-my-posh init zsh)"
-fi
+```zsh
+eval "$(oh-my-posh init zsh)"
 ```
 Una vez agregado, recargamos el profile para que se vean los cambios.
 
 ```shell
 exec zsh
 ```
-para camboar el tema del prompt indoicamos el archivo de configuración:
+para cambiar el tema del prompt indicamos el archivo de configuración:
 
 ```shell
 mkdir ~/.poshthemes
 cp $(brew --prefix oh-my-posh)/themes/space.omp.json ~/.poshthemes
 ```
 
+tema Catppuccino
+
+```zsh
+cp /opt/homebrew/opt/oh-my-posh/themes/catppuccin_mocha.omp.json ~/.poshthemes
+```
+
 actualizamos el archivo `.zshrc`
 
-```console
-if [ "$TERM_PROGRAM" != "Apple_Terminal" ]; then
-   eval "$(oh-my-posh init zsh --config ~/.poshthemes/space.omp.json)"
-fi
+```zsh
+eval "$(oh-my-posh init zsh --config ~/.poshthemes/catppuccin_mocha.omp.json)"
 ```
 
 
 
-`.zprofile`
+## `.zprofile`
 
-```console
+```zsh
 eval "$(/opt/homebrew/bin/brew shellenv zsh)"
 
 # iTerm2 fixes
@@ -286,11 +295,10 @@ eval "$(/opt/homebrew/bin/brew shellenv zsh)"
 export LC_ALL=en_US.UTF-8
 export LANG=en_US.UTF-8
 
-# Created by `pipx` on 2023-10-01 15:48:36
-export PATH="$PATH:/Users/gil/.local/bin"
 ```
 
-.zshrc
+## .zshrc
+
 ```
 # Oh My posh configuration
 # eval "$(oh-my-posh prompt init zsh)"
@@ -373,13 +381,6 @@ Instalamos `Oh My ZSH! <https://ohmyz.sh/>`_
 .. code-block:: shell
 
     $ sh -c "$(curl -fsSL https://raw.github.com/robbyrussell/oh-my-zsh/master/tools/install.sh)"
-
-
-Para actuzalizar a la ultima versión.
-
-.. code-block:: shell
-
-   $ omz update
 
 
 Temas
