@@ -234,7 +234,7 @@ Se instala con brew
 brew install --cask font-source-code-pro
 ```
 
-## Nerd Fonts
+### Nerd Fonts
 
 `Nerd Fonts <http://nerdfonts.com>`_
 
@@ -253,7 +253,7 @@ Instalamos [oh-my-posh](https://ohmyposh.dev/)
 brew install oh-my-posh
 ```
 
-Agregamos la siguiente linea al final del archivo `.zshrc`:
+Agregamos la siguiente linea al archivo `.zshrc`:
 
 ```zsh
 eval "$(oh-my-posh init zsh)"
@@ -266,88 +266,60 @@ exec zsh
 para cambiar el tema del prompt indicamos el archivo de configuración:
 
 ```shell
-mkdir ~/.poshthemes
-cp $(brew --prefix oh-my-posh)/themes/space.omp.json ~/.poshthemes
+mkdir ~/.config/ohmyposh
+cp $(brew --prefix oh-my-posh)/themes/space.omp.json ~/.config/ohmyposh
 ```
 
 tema Catppuccino
 
 ```zsh
-cp /opt/homebrew/opt/oh-my-posh/themes/catppuccin_mocha.omp.json ~/.poshthemes
+cp /opt/homebrew/opt/oh-my-posh/themes/catppuccin_mocha.omp.json ~/.config/ohmyposh
 ```
 
 actualizamos el archivo `.zshrc`
 
 ```zsh
-eval "$(oh-my-posh init zsh --config ~/.poshthemes/catppuccin_mocha.omp.json)"
+eval "$(oh-my-posh init zsh --config ~/.config/ohmyposh/catppuccin_mocha.omp.json)"
 ```
 
-
-
-## `.zprofile`
+### python section
 
 ```zsh
-eval "$(/opt/homebrew/bin/brew shellenv zsh)"
-
-# iTerm2 fixes
-# zsh: character not in range
-# Plone: ValueError: unknown locale: UTF-8
-export LC_ALL=en_US.UTF-8
-export LANG=en_US.UTF-8
-
+ Detect Python environment and prepare Oh My Posh variables
+# The important part is the function name set_poshcontext.
+# Oh My Posh calls this from its precmd hook before rendering the prompt.
+set_poshcontext() {
+    local version
+    unset POSH_PYTHON_LABEL
+    if version="$(_uv_python_version)"; then
+        export POSH_PYTHON_LABEL="uv:${version}"
+    elif version="$(_pyenv_python_version)"; then
+        export POSH_PYTHON_LABEL="${version}"
+    fi
+}
 ```
 
-## .zshrc
-
 ```
-# Oh My posh configuration
-# eval "$(oh-my-posh prompt init zsh)"
-if [ "$TERM_PROGRAM" != "Apple_Terminal" ]; then
-#  eval "$(oh-my-posh init zsh --config $(brew --prefix oh-my-posh)/themes/space.omp.json)"
-   eval "$(oh-my-posh init zsh --config ~/.poshthemes/space.omp.json)"
-fi
-
-# pyenv configuration for Zsh
-export PYENV_ROOT="$HOME/.pyenv"
-command -v pyenv >/dev/null || export PATH="$PYENV_ROOT/bin:$PATH"
-eval "$(pyenv init -)"
-
-# Enable auto-activation of pyenv virtualenvs
-if which pyenv-virtualenv-init > /dev/null; then
-  eval "$(pyenv virtualenv-init -)";
-fi
-
-# pipx configuration with pyenv
-export PIPX_DEFAULT_PYTHON="$HOME/.pyenv/versions/3.12.10/bin/python"
-
-# Created by `pipx` on 2023-10-01 15:48:36
-export PATH="$PATH:/Users/gil/.local/bin"
-
-#export LDFLAGS="-L/opt/homebrew/opt/readline/lib -L/opt/homebrew/opt/sqlite/lib -L/opt/homebrew/opt/bzip2/lib -L/opt/homebrew/opt/jpeg/lib -L/opt/homebrew/opt/zlib/lib"
-#export CPPFLAGS="-I/opt/homebrew/opt/readline/include -I/opt/homebrew/opt/sqlite/include -I/opt/homebrew/opt/bzip2/include -I/opt/homebrew/opt/jpeg/include -I/opt/homebrew/opt/zlib/include"
-
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+# uv python install 3.13.18
+# ls .local/share/uv/python
 ```
 
-Salto de palabras
------------------
+## Salto de palabras
 
 En iterm2 selccionamos :menuselection:`Preferences --> Profiles --> Keys --> load preset --> Natural Text Editing`.
 
-=== =================================================
-⌘ → envia el cursos al inicio de la siguiente palabra
-⌘   envia el cursos al inicio de la palabra anterior
-=== =================================================
+
+| Teclas  | Descripción       |
+| :---    | ---               |
+| ⌘ →     | envia el cursos al inicio de la siguiente palabra |
+| ⌘       | envia el cursos al inicio de la palabra anterior |
 
 
-Python, Plone
--------------
+## Python, Plone
 
 Cuando iniciamos una instancia de Plone marca el error
 
-```console
+```zsh
 ValueError: unknown locale: UTF-8
 ```
 
@@ -371,16 +343,6 @@ O en :menuselection:`Preferencias --> Perfil --> Terminal`  solicitar que no se 
    :width: 80%
 
 
-
-
-oh-my-zsh
----------
-
-Instalamos `Oh My ZSH! <https://ohmyz.sh/>`_
-
-.. code-block:: shell
-
-    $ sh -c "$(curl -fsSL https://raw.github.com/robbyrussell/oh-my-zsh/master/tools/install.sh)"
 
 
 Temas
