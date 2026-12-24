@@ -1,6 +1,6 @@
 # iTerm2
 
-![iTerm2](https://shields.io)
+![iTerm2](https://img.shields.io/homebrew/cask/v/iterm2))
 ![Zsh](https://shields.io)
 ![Homebrew](https://shields.io)
 
