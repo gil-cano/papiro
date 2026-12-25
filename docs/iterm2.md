@@ -138,21 +138,17 @@ export VIRTUAL_ENV_DISABLE_PROMPT=1
 eval "$(pyenv virtualenv-init -)"
 ```
 
-### python version
+### Python version
 
 ```zsh
 # ZSH PROMPT - CATPPUCCIN MOCHA
 
-# Find the active venv or nearest .venv
-_python_venv_path() {
-    if [[ -n "$VIRTUAL_ENV" ]]; then
-        echo "$VIRTUAL_ENV"
-        return
-    fi
+# Print the nearest folder, from $PWD upwards, that contains the given path
+_find_up() {
     local dir="$PWD"
     while true; do
-        if [[ -f "$dir/.venv/pyvenv.cfg" ]]; then
-            echo "$dir/.venv"
+        if [[ -e "$dir/$1" ]]; then
+            echo "$dir"
             return
         fi
         [[ "$dir" == "/" ]] && return 1
@@ -160,11 +156,29 @@ _python_venv_path() {
     done
 }
 
+# Find the active venv or nearest .venv
+_python_venv_path() {
+    if [[ -n "$VIRTUAL_ENV" ]]; then
+        echo "$VIRTUAL_ENV"
+        return
+    fi
+    local dir
+    dir="$(_find_up .venv/pyvenv.cfg)" || return 1
+    echo "$dir/.venv"
+}
+
+# Print the venv path only when the venv was created by uv
+_uv_venv_path() {
+    local venv
+    venv="$(_python_venv_path)" || return 1
+    grep -q '^uv = ' "$venv/pyvenv.cfg" 2>/dev/null || return 1
+    echo "$venv"
+}
+
 # Print the Python version (e.g. 3.14.9) when the venv was created by uv
 _uv_python_version() {
     local venv version
-    venv="$(_python_venv_path)" || return 1
-    grep -q '^uv = ' "$venv/pyvenv.cfg" 2>/dev/null || return 1
+    venv="$(_uv_venv_path)" || return 1
     version="$("$venv/bin/python" --version 2>&1)"
     echo "${version#Python }"
 }
@@ -176,7 +190,6 @@ _pyenv_python_version() {
     version="$(python --version 2>&1)"
     echo "${VIRTUAL_ENV:t}:${version#Python }"
 }
-
 
 # Display Python environment (uv or pyenv)
 python_env_prompt() {
@@ -194,6 +207,9 @@ setopt PROMPT_SUBST
 # Configure Zsh prompt with Catppuccin Mocha colors
 PROMPT='%(?.%F{#A6E3A1}.%F{#F38BA8})%n%f@%F{#CBA6F7}%m%f %F{#89B4FA}%1~%f $(python_env_prompt)%F{#F9E2AF}$( __git_ps1 "(%s)")%f %F{#F9E2AF}%#%f '
 ```
+
+### Plone version
+
 
 ## Tipo de letra
 
@@ -292,7 +308,7 @@ set_poshcontext() {
     local version
     unset POSH_PYTHON_LABEL
     if version="$(_uv_python_version)"; then
-        export POSH_PYTHON_LABEL="uv:${version}"
+        export POSH_PYTHON_LABEL="uv ${version}"
     elif version="$(_pyenv_python_version)"; then
         export POSH_PYTHON_LABEL="${version}"
     fi
