@@ -210,6 +210,43 @@ PROMPT='%(?.%F{#A6E3A1}.%F{#F38BA8})%n%f@%F{#CBA6F7}%m%f %F{#89B4FA}%1~%f $(pyth
 
 ### Plone version
 
+```zsh
+# Print the Plone version (e.g. 6.1.6) installed in a uv venv
+_uv_plone_version() {
+    local venv
+    local -a dists
+    venv="$(_uv_venv_path)" || return 1
+    dists=("$venv"/lib/python3.*/site-packages/[Pp]roducts[._][Cc][Mm][Ff][Pp]lone-*.dist-info(N))
+    (( ${#dists} )) || return 1
+    local version="${${dists[1]:t}#*-}"
+    echo "${version%.dist-info}"
+}
+
+# Print the Plone version (e.g. 6.1.7) used by a buildout's bin/instance
+_buildout_plone_version() {
+    local root version
+    root="$(_find_up bin/instance)" || return 1
+    version="$(grep -o -m1 'Products\.CMFPlone-[0-9][^-/]*' "$root/bin/instance" 2>/dev/null)" || return 1
+    echo "${version#Products.CMFPlone-}"
+}
+
+# Display Plone version (uv or buildout)
+plone_prompt() {
+    local version
+    if version="$(_uv_plone_version)"; then
+        echo "%F{#89B4FA}(Plone ${version})%f "
+    elif version="$(_buildout_plone_version)"; then
+        echo "%F{#89B4FA}(Plone ${version})%f "
+    fi
+}
+
+# Enable Zsh prompt command substitution
+setopt PROMPT_SUBST
+
+# Configure Zsh prompt with Catppuccin Mocha colors
+PROMPT='%(?.%F{#A6E3A1}.%F{#F38BA8})%n%f@%F{#CBA6F7}%m%f %F{#89B4FA}%1~%f $(python_env_prompt)$(plone_prompt)%F{#F9E2AF}$( __git_ps1 "(%s)")%f %F{#F9E2AF}%#%f '
+```
+
 
 ## Tipo de letra
 
