@@ -335,22 +335,59 @@ actualizamos el archivo `.zshrc`
 eval "$(oh-my-posh init zsh --config ~/.config/ohmyposh/catppuccin_mocha.omp.json)"
 ```
 
-### python section
+### python and Plone segments
 
 ```zsh
- Detect Python environment and prepare Oh My Posh variables
+# Detect Python environment and prepare Oh My Posh variables
 # The important part is the function name set_poshcontext.
 # Oh My Posh calls this from its precmd hook before rendering the prompt.
 set_poshcontext() {
     local version
-    unset POSH_PYTHON_LABEL
+    unset POSH_PYTHON_LABEL POSH_PLONE_VERSION
     if version="$(_uv_python_version)"; then
         export POSH_PYTHON_LABEL="uv ${version}"
     elif version="$(_pyenv_python_version)"; then
         export POSH_PYTHON_LABEL="${version}"
     fi
+    if version="$(_uv_plone_version)"; then
+        export POSH_PLONE_VERSION="${version}"
+    elif version="$(_buildout_plone_version)"; then
+        export POSH_PLONE_VERSION="${version}"
+    fi
 }
 ```
+
+segments
+
+```json
+    "segments": [
+        {
+          "foreground": "p:plone",
+          "template": "{{ if .Env.POSH_PLONE_VERSION }}Plone {{ .Env.POSH_PLONE_VERSION }}{{ end }} ",
+          "style": "plain",
+          "type": "text"
+        },
+        {
+          "foreground": "p:green",
+          "properties": {
+              "display_mode": "context",
+              "fetch_virtual_env": true,
+              "home_enabled": false,
+              "tooling": [
+                "uv",
+                "pyenv",
+                "python3",
+                "python"
+              ]
+            },
+          "template": "\ue235 {{ .Env.POSH_PYTHON_LABEL }} ",
+          "style": "plain",
+          "type": "python"
+        }
+    ]
+```
+
+
 
 ```
 # uv python install 3.13.18
