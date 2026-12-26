@@ -222,12 +222,16 @@ _uv_plone_version() {
     echo "${version%.dist-info}"
 }
 
-# Print the Plone version (e.g. 6.1.7) used by a buildout's bin/instance
+# Print the Plone version (e.g. 6.1.7) used by a buildout, read from the
+# egg paths in its bin/ scripts (bin/instance or ZEO bin/zeoclient*, ...)
 _buildout_plone_version() {
     local root version
-    root="$(_find_up bin/instance)" || return 1
-    version="$(grep -o -m1 'Products\.CMFPlone-[0-9][^-/]*' "$root/bin/instance" 2>/dev/null)" || return 1
-    echo "${version#Products.CMFPlone-}"
+    root="$(_find_up buildout.cfg)" || return 1
+    local -a scripts=("$root"/bin/*(N.))
+    (( ${#scripts} )) || return 1
+    version="$(grep -h -o -m1 -E '[Pp]roducts[._][Cc][Mm][Ff][Pp]lone-[0-9][^-/]*' "${scripts[@]}" 2>/dev/null | head -1)"
+    [[ -n "$version" ]] || return 1
+    echo "${version#*-}"
 }
 
 # Display Plone version (uv or buildout)
@@ -246,57 +250,6 @@ setopt PROMPT_SUBST
 # Configure Zsh prompt with Catppuccin Mocha colors
 PROMPT='%(?.%F{#A6E3A1}.%F{#F38BA8})%n%f@%F{#CBA6F7}%m%f %F{#89B4FA}%1~%f $(python_env_prompt)$(plone_prompt)%F{#F9E2AF}$( __git_ps1 "(%s)")%f %F{#F9E2AF}%#%f '
 ```
-
-
-## Tipo de letra
-
-### Maple Mono
-
-[Maple Mono](https://font.subf.dev/en/)
-
-```shell
-brew search font-maple
-```
-
-```shell
-brew install --cask font-maple-mono-normal-nf
-```
-
-```shell
-brew list --casks
-```
-
-En iTerm2 :menuselection:`Preferences --> Profiles --> Text` seleccionamos el tipo de letra.
-
-<img src="_static/iterm2_font.png" alt="iFont for iTerm2" width="600">
-
-Para probar algunos caracteres en la terminal:
-
-```shell
-echo "\ue0b0 \u00b1 \ue0a0 \u27a6 \u2718 \u26a1 \u2699"
-```
-
-
-### Source Code Pro
-
-[Source Code Pro](https://github.com/adobe-fonts/source-code-pro) es un tipo de letra para programadores.
-
-Se instala con brew
-
-```shell
-brew install --cask font-source-code-pro
-```
-
-### Nerd Fonts
-
-`Nerd Fonts <http://nerdfonts.com>`_
-
-```shell
-brew install --cask font-fira-code-nerd-font
-brew install --cask font-jetbrains-mono-nerd-font
-brew list
-```
-
 
 ## oh-my-posh
 
@@ -360,16 +313,22 @@ set_poshcontext() {
 segments
 
 ```json
-    "segments": [
+{
+  "palette": {
+    "plone": "#0083BE"
+  },
+  "blocks": [
+    {
+      "segments": [
         {
           "foreground": "p:plone",
-          "template": "{{ if .Env.POSH_PLONE_VERSION }}Plone {{ .Env.POSH_PLONE_VERSION }}{{ end }} ",
+          "template": "{{ if .Env.POSH_PLONE_VERSION }}Plone {{ .Env.POSH_PLONE_VERSION }} {{ end }}",
           "style": "plain",
           "type": "text"
         },
         {
           "foreground": "p:green",
-          "properties": {
+          "options": {
               "display_mode": "context",
               "fetch_virtual_env": true,
               "home_enabled": false,
@@ -380,13 +339,63 @@ segments
                 "python"
               ]
             },
-          "template": "\ue235 {{ .Env.POSH_PYTHON_LABEL }} ",
+          "template": "{{ if .Env.POSH_PYTHON_LABEL }}\ue235 {{ .Env.POSH_PYTHON_LABEL }} {{ end }}",
           "style": "plain",
           "type": "python"
         }
-    ]
+      ]
+    }
+  ]
+}
+```
+## Tipo de letra
+
+### Maple Mono
+
+[Maple Mono](https://font.subf.dev/en/)
+
+```shell
+brew search font-maple
 ```
 
+```shell
+brew install --cask font-maple-mono-normal-nf
+```
+
+```shell
+brew list --casks
+```
+
+En iTerm2 :menuselection:`Preferences --> Profiles --> Text` seleccionamos el tipo de letra.
+
+<img src="_static/iterm2_font.png" alt="iFont for iTerm2" width="600">
+
+Para probar algunos caracteres en la terminal:
+
+```shell
+echo "\ue0b0 \u00b1 \ue0a0 \u27a6 \u2718 \u26a1 \u2699"
+```
+
+
+### Source Code Pro
+
+[Source Code Pro](https://github.com/adobe-fonts/source-code-pro) es un tipo de letra para programadores.
+
+Se instala con brew
+
+```shell
+brew install --cask font-source-code-pro
+```
+
+### Nerd Fonts
+
+`Nerd Fonts <http://nerdfonts.com>`_
+
+```shell
+brew install --cask font-fira-code-nerd-font
+brew install --cask font-jetbrains-mono-nerd-font
+brew list
+```
 
 
 ```
